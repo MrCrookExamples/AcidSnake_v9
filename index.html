@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>ACID Snake</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Boot screen -->
+  <div id="bootScreen" class="boot-screen">
+    <div class="boot-logo">CROOKIA</div>
+    <div class="boot-sub">ACID to the people</div>
+    <div class="boot-loading">Loading ACID Snake...</div>
+  </div>
+
+  <!-- Main menu -->
+  <div id="menuScreen" class="screen menu-screen hidden">
+    <div class="menu-card">
+      <div class="title-kicker">CROOKIA presents</div>
+      <h1 class="title-main">ACID SNAKE</h1>
+      <p class="title-copy">
+        Play the game or switch into sequencer mode and programme your own pattern.
+      </p>
+      <p class="title-note">
+        On mobile, make sure your sound is switched on before you start.
+      </p>
+
+      <div class="menu-actions">
+        <button id="playGameBtn" class="title-button" type="button">PLAY GAME</button>
+        <button id="openSequencerBtn" class="title-button alt" type="button">PROGRAM SEQUENCER</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="app-shell">
+    <!-- GAME VIEW -->
+    <section id="gameScreen" class="screen hidden">
+      <div class="game-container">
+        <div class="topbar">
+          <div class="brand-lockup">
+            <div class="brand-small">CROOKIA</div>
+            <h2>ACID SNAKE</h2>
+          </div>
+
+          <div class="topbar-actions">
+            <button id="gameBackBtn" class="small-button" type="button">MENU</button>
+          </div>
+        </div>
+
+        <div class="scoreboard">
+          Score: <span id="score">0</span>
+          &nbsp;&nbsp;
+          High: <span id="highscore">0</span>
+          &nbsp;&nbsp;
+          BPM: <span id="bpm">120</span>
+        </div>
+
+        <div id="sequencerPreview" class="sequencer-preview"></div>
+
+        <div class="playfield" id="playfield">
+          <canvas id="bgCanvas" width="400" height="400" aria-hidden="true"></canvas>
+          <div class="playfield-veil"></div>
+          <canvas id="game" width="400" height="400"></canvas>
+
+          <div id="roundFlash" class="round-flash hidden"></div>
+          <div id="deathFade" class="death-fade hidden"></div>
+
+          <div id="pauseOverlay" class="pause-overlay hidden">
+            <div class="pause-card">Paused</div>
+          </div>
+
+          <div id="gameOver" class="overlay hidden">
+            <div class="overlay-card">
+              <h2>Game Over</h2>
+
+              <div class="sequence-panel">
+                <div class="sequence-panel-title">Pattern Built This Run</div>
+                <div id="gameOverSequence" class="gameover-sequence"></div>
+              </div>
+
+              <div class="overlay-actions">
+                <button id="restart" type="button">Restart</button>
+                <button id="gameOverMenuBtn" class="secondary-button" type="button">Menu</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="controls">
+          <button id="up" type="button">▲</button>
+
+          <div class="middle">
+            <button id="left" type="button">◀</button>
+            <button id="pause" type="button">II</button>
+            <button id="right" type="button">▶</button>
+          </div>
+
+          <button id="down" type="button">▼</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEQUENCER VIEW -->
+    <section id="sequencerScreen" class="screen hidden">
+      <div class="sequencer-container">
+        <div class="topbar seq-topbar">
+          <div class="seq-status-chip">
+            Step <span id="seqCurrentStep">1</span> / 16
+          </div>
+
+          <div class="topbar-actions">
+            <button id="seqBackBtn" class="small-button" type="button">MENU</button>
+          </div>
+        </div>
+
+        <div class="sequencer-toolbar">
+          <div class="toolbar-group">
+            <button id="seqPlayBtn" type="button">Play</button>
+            <button id="seqStopBtn" class="secondary-button" type="button">Stop</button>
+            <button id="seqClearBtn" class="secondary-button" type="button">Clear</button>
+          </div>
+
+          <div class="toolbar-group bpm-controls">
+            <button id="bpmDownBtn" class="small-button" type="button">−</button>
+            <div class="slider-wrap">
+              <label for="bpmSlider">BPM</label>
+              <input id="bpmSlider" type="range" min="70" max="220" step="1" value="120">
+            </div>
+            <span id="seqBpmReadout" class="readout">120</span>
+            <button id="bpmUpBtn" class="small-button" type="button">+</button>
+          </div>
+
+          <div class="toolbar-group filter-controls">
+            <div class="slider-wrap wide">
+              <label for="filterSlider">Filter</label>
+              <input id="filterSlider" type="range" min="250" max="8000" step="10" value="2800">
+            </div>
+            <span id="filterReadout" class="readout">2800 Hz</span>
+          </div>
+        </div>
+
+        <div class="sequencer-board">
+          <div class="sequencer-header">
+            <div class="header-left">Pitch / Sound</div>
+            <div id="stepNumbers" class="step-numbers"></div>
+          </div>
+
+          <div class="sequencer-section">
+            <div class="section-title notes-title">NOTES</div>
+            <div id="noteGrid" class="grid-rows"></div>
+          </div>
+
+          <div class="sequencer-divider"></div>
+
+          <div class="sequencer-section">
+            <div class="section-title drums-title">DRUMS</div>
+            <div id="drumGrid" class="grid-rows"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Shared confirm modal -->
+  <div id="confirmOverlay" class="confirm-overlay hidden" aria-hidden="true">
+    <div class="confirm-card">
+      <h3 id="confirmTitle">Leave?</h3>
+      <p id="confirmMessage">You will lose your current progress.</p>
+      <div class="confirm-actions">
+        <button id="confirmCancelBtn" class="secondary-button" type="button">Cancel</button>
+        <button id="confirmAcceptBtn" type="button">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
+
